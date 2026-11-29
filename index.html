@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Святошин двір — ресторан-етносадиба</title>
+<meta name="description" content="Ресторан-етносадиба «Святошин двір» у Києві: сучасна українська кухня, страви на мангалі, банкети. Щоденно 10:00–22:00.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- ui-ux-pro-max: Cormorant Garamond ("Editorial Classic") + PT Sans, both with Cyrillic -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #B91C1C;          /* 6.5:1 on white, safe for text */
+    --red-bright: #DC2626;
+    --red-soft: #FEF2F2;
+    --ink: #111111;
+    --ink-2: #3F3F46;
+    --paper: #FFFFFF;
+    --line: #F1D4D4;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --head: "Cormorant Garamond", Georgia, serif;
+    --body: "PT Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--body); overflow-x: hidden; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--red-bright); outline-offset: 3px; border-radius: 4px; }
+  .wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
+  h2 { font: 700 clamp(40px, 6vw, 68px)/1.05 var(--head); margin-bottom: 12px; }
+  .kicker { color: var(--red); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
+  section { padding: clamp(64px, 10vw, 120px) 0; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 700; text-decoration: none; cursor: pointer; border: 2px solid var(--red); transition: transform .2s var(--ease), background-color .2s, color .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-red:hover { background: #991B1B; }
+  .btn-ghost { background: transparent; color: var(--red); }
+  .btn-ghost:hover { background: var(--red); color: #fff; }
+  .btn-light { background: #fff; color: var(--ink); border-color: #fff; }
+  .ico { width: 20px; height: 20px; flex: none; }
+
+  /* Vyshyvanka ornament strip */
+  .orn { display: block; width: 100%; height: 22px; }
+
+  /* ---------- Entrance loader (pure CSS, removes itself) ---------- */
+  .loader { position: fixed; inset: 0; z-index: 100; background: #fff; display: grid; place-content: center; gap: 18px; text-align: center;
+    animation: loader-out .7s var(--ease) 1.7s forwards; }
+  .loader .orn { width: min(320px, 70vw); transform-origin: left; animation: stitch 1.1s var(--ease) both; }
+  .loader b { font: 700 clamp(30px, 6vw, 48px)/1 var(--head); color: var(--ink); animation: rise .8s var(--ease) .35s both; }
+  .loader span { color: var(--red); font-weight: 700; letter-spacing: .2em; font-size: 12px; text-transform: uppercase; animation: rise .8s var(--ease) .55s both; }
+  @keyframes stitch { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes loader-out { to { opacity: 0; visibility: hidden; transform: translateY(-4%); } }
+
+  /* ---------- Header ---------- */
+  .top { position: fixed; inset: 0 0 auto; z-index: 50; background: rgba(255,255,255,.94); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); transform: translateY(-100%); transition: transform .45s var(--ease); }
+  .top.show, .top:focus-within { transform: none; }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+  .logo { font: 700 22px/1 var(--head); text-decoration: none; }
+  .logo i { color: var(--red); font-style: normal; }
+  .nav { display: flex; gap: 6px; list-style: none; padding: 0; }
+  .nav a { position: relative; display: block; padding: 10px 12px; text-decoration: none; font-weight: 600; }
+  .nav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; background: var(--red);
+    transform: scaleX(0); transform-origin: right; transition: transform .3s var(--ease); }
+  .nav a:hover::after, .nav a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+  .top .btn { min-height: 44px; padding: 0 18px; }
+  .burger { display: none; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; position: relative; }
+  .burger span, .burger::before, .burger::after { content: ""; position: absolute; left: 11px; width: 22px; height: 2px; background: var(--ink); transition: transform .3s var(--ease), opacity .2s; }
+  .burger::before { top: 15px; } .burger span { top: 21px; } .burger::after { top: 27px; }
+  .burger[aria-expanded="true"]::before { transform: translateY(6px) rotate(45deg); }
+  .burger[aria-expanded="true"] span { opacity: 0; }
+  .burger[aria-expanded="true"]::after { transform: translateY(-6px) rotate(-45deg); }
+  @media (max-width: 860px) {
+    .burger { display: block; }
+    .top .btn { display: none; }
+    .nav { position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; background: #fff; padding: 8px 16px 20px;
+      border-bottom: 3px solid var(--red); clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .4s var(--ease), visibility .4s; }
+    .nav.open { clip-path: inset(0 0 0 0); visibility: visible; }
+    .nav li { opacity: 0; transform: translateX(-14px); transition: opacity .3s, transform .3s var(--ease); }
+    .nav.open li { opacity: 1; transform: none; }
+    .nav.open li:nth-child(2) { transition-delay: .05s; } .nav.open li:nth-child(3) { transition-delay: .1s; }
+    .nav.open li:nth-child(4) { transition-delay: .15s; } .nav.open li:nth-child(5) { transition-delay: .2s; } .nav.open li:nth-child(6) { transition-delay: .25s; }
+    .nav a { font-size: 20px; padding: 12px 0; }
+    .nav a::after { left: 0; right: auto; width: 40px; }
+  }
+
+  /* ---------- Scroll-expanding intro ---------- */
+  .intro { height: 320vh; padding: 0; --p: 0; }
+  .intro-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #fff; }
+  .intro-media { position: absolute; inset: 0;
+    --k: calc(1 - var(--p));
+    clip-path: inset(calc(var(--k) * 26%) calc(var(--k) * 34%) round calc(var(--k) * 28px)); }
+  .intro-media img { width: 100%; height: 100%; object-fit: cover; transform: scale(calc(1.25 - var(--p) * .25)); }
+  .intro-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.1) 60%);
+    opacity: clamp(0, calc((var(--p) - .55) * 3), 1); }
+  .intro-title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .3em; pointer-events: none;
+    font: 700 clamp(44px, 10vw, 150px)/1 var(--head); opacity: clamp(0, calc(1 - var(--p) * 1.8), 1); }
+  .intro-title span:first-child { transform: translateX(calc(var(--p) * -45vw)); }
+  .intro-title span:last-child { color: var(--red); transform: translateX(calc(var(--p) * 45vw)); }
+  .intro-top { position: absolute; top: 24px; left: 0; right: 0; text-align: center; opacity: clamp(0, calc(1 - var(--p) * 4), 1); }
+  .intro-top .orn { width: 240px; margin: 10px auto 0; }
+  .intro-hint { position: absolute; bottom: 28px; left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: 6px; font-weight: 600; font-size: 14px;
+    opacity: clamp(0, calc(1 - var(--p) * 5), 1); }
+  .intro-hint svg { animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(6px); } }
+  .intro-copy { position: absolute; left: 0; right: 0; bottom: clamp(32px, 8vh, 90px); color: #fff;
+    opacity: clamp(0, calc((var(--p) - .75) * 5), 1); transform: translateY(calc((1 - var(--p)) * 60px)); }
+  .intro-copy h1 { font: 700 clamp(40px, 7vw, 96px)/1 var(--head); margin: 8px 0 14px; }
+  .intro-copy p { font-size: clamp(17px, 2vw, 22px); max-width: 560px; margin-bottom: 26px; }
+  .intro-copy .kicker { color: #fff; }
+  .intro-copy .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .intro[data-done="false"] .intro-copy { pointer-events: none; }
+
+  /* ---------- Reveal on scroll ---------- */
+  /* reveal uses `translate`, leaving `transform` free for the cursor tilt */
+  .reveal { opacity: 0; translate: 0 28px; transition: opacity .8s var(--ease), translate .8s var(--ease), clip-path 1.1s var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
+  .reveal.in { opacity: 1; translate: none; }
+
+  /* Headings: words slide up out of a mask */
+  h2.reveal { opacity: 1; translate: none; }
+  h2 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+  h2 .w > span { display: inline-block; translate: 0 110%; rotate: 4deg; transition: translate .9s var(--ease), rotate .9s var(--ease); transition-delay: calc(var(--wi) * 80ms); }
+  h2.in .w > span { translate: none; rotate: none; }
+
+  /* Cursor tilt (JS sets --rx/--ry/--mx/--my) */
+  .tilt { position: relative; transform-style: preserve-3d;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+    transition: transform .6s var(--ease), box-shadow .4s, border-color .3s; }
+  .tilt.tilting { --lift: -6px; transition: transform .12s linear, box-shadow .4s, border-color .3s; box-shadow: 0 28px 50px -30px rgba(185,28,28,.55); border-color: var(--red); }
+  .tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--glare, rgba(220,38,38,.13)), transparent 60%); }
+  .tilt.tilting::after { opacity: 1; }
+
+  /* Running ornament */
+  .orn rect { width: calc(100% + 18px); animation: orn-run 3s linear infinite; }
+  @keyframes orn-run { to { transform: translateX(-18px); } }
+
+  /* Scroll progress line under the header */
+  .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--red); transform-origin: left; transform: scaleX(var(--sp, 0)); }
+
+  /* Red marquee band with dish names */
+  .marquee { background: var(--red); color: #fff; overflow: hidden; padding: 18px 0; rotate: -1.5deg; margin: 0 -2%; width: 104%; }
+  .marquee-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  .marquee span { font: italic 600 clamp(26px, 4vw, 40px)/1 var(--head); padding: 0 28px; white-space: nowrap; }
+  .marquee span::after { content: "◆"; font-size: .45em; vertical-align: middle; margin-left: 56px; opacity: .8; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* Stars pop in one by one */
+  .rating.in .stars svg { animation: pop .5s var(--ease) both; }
+  .rating.in .stars svg:nth-child(2) { animation-delay: .1s; } .rating.in .stars svg:nth-child(3) { animation-delay: .2s; }
+  .rating.in .stars svg:nth-child(4) { animation-delay: .3s; } .rating.in .stars svg:nth-child(5) { animation-delay: .4s; }
+  @keyframes pop { from { scale: 0; rotate: -90deg; } 70% { scale: 1.3; } to { scale: 1; rotate: none; } }
+
+  /* Gallery photos wipe in from below */
+  .gallery .reveal { opacity: 1; translate: none; clip-path: inset(100% 0 0 0 round 14px); }
+  .gallery .reveal.in { clip-path: inset(0 0 0 0 round 14px); }
+  .gallery .tilt { --glare: rgba(255,255,255,.4); }
+
+  .btn { translate: var(--mag, 0 0); }
+
+  /* ---------- About ---------- */
+  .about-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+  .about-photo { position: relative; }
+  .about-photo img { border-radius: 200px 200px 16px 16px; aspect-ratio: 4/5; object-fit: cover; width: 100%; }
+  .about-photo::before { content: ""; position: absolute; inset: 18px -18px -18px 18px; border: 2px solid var(--red); border-radius: 200px 200px 16px 16px; z-index: -1; }
+  .lead { font-size: 19px; color: var(--ink-2); margin-bottom: 28px; }
+  .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; list-style: none; padding: 0; }
+  .feats li { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .feats svg, .feats div { transform: translateZ(24px); }
+  .about-photo img { translate: 0 var(--py, 0px); }
+  .feats svg { color: var(--red); width: 28px; height: 28px; flex: none; }
+  .feats b { display: block; }
+  .feats small { color: var(--ink-2); font-size: 14px; }
+  @media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; } .about-photo { max-width: 440px; } }
+  @media (max-width: 480px) { .feats { grid-template-columns: 1fr; } }
+
+  /* ---------- Menu ---------- */
+  .menu { background: var(--red-soft); }
+  .menu-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 28px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .tabs button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--red); background: #fff; color: var(--ink);
+    font: 600 15px var(--body); cursor: pointer; transition: background-color .25s, color .25s, transform .2s var(--ease); }
+  .tabs button:hover { transform: translateY(-2px); }
+  .tabs button[aria-pressed="true"] { background: var(--red); color: #fff; }
+  .menu-card h3 { font: 700 34px/1.2 var(--head); margin-bottom: 4px; }
+  .menu-card .note { color: var(--ink-2); font-size: 14px; margin-bottom: 18px; }
+  .dishes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .dish { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding: 20px; background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    animation: dish-in .55s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
+  .dish::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 16px 0 0 16px; background: var(--red); transform: scaleY(0); transform-origin: top; transition: transform .4s var(--ease); }
+  .dish.tilting::before { transform: scaleY(1); }
+  .dish b { font: 700 22px/1.15 var(--head); transform: translateZ(30px); }
+  .dish small { color: var(--ink-2); font-size: 14px; transform: translateZ(16px); }
+  .dish .price { justify-self: start; font-weight: 700; color: #fff; background: var(--red); padding: 4px 12px; border-radius: 999px; white-space: nowrap; transform: translateZ(44px); }
+  /* `translate`/`scale`, not `transform`: the tilt owns transform */
+  @keyframes dish-in { from { opacity: 0; translate: 0 24px; scale: .94; } to { opacity: 1; translate: none; scale: none; } }
+  .full-menu { display: flex; gap: 16px; margin-top: 28px; flex-wrap: wrap; align-items: center; }
+  .full-menu button { border: 0; padding: 0; background: none; cursor: pointer; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px -8px rgba(0,0,0,.3); transition: transform .25s var(--ease); }
+  .full-menu button:hover { transform: rotate(-2deg) scale(1.04); }
+  .full-menu img { width: 96px; height: 128px; object-fit: cover; }
+
+  /* ---------- Gallery ---------- */
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 220px; gap: 12px; margin-top: 32px; }
+  .gallery button { border: 0; padding: 0; cursor: zoom-in; border-radius: 14px; overflow: hidden; background: var(--red-soft); }
+  .gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+  .gallery button:hover img { transform: scale(1.06); }
+  .gallery .tall { grid-row: span 2; }
+  .gallery .wide { grid-column: span 2; }
+  @media (max-width: 860px) { .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 180px; } }
+
+  dialog { border: 0; padding: 0; background: transparent; max-width: min(92vw, 1100px); max-height: 92vh; }
+  dialog::backdrop { background: rgba(0,0,0,.85); }
+  dialog[open] { animation: rise .35s var(--ease); }
+  dialog img { max-height: 88vh; width: auto; border-radius: 10px; }
+  dialog .close { position: fixed; top: 16px; right: 16px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); font-size: 26px; cursor: pointer; }
+
+  /* ---------- Reviews ---------- */
+  .rating { display: flex; align-items: center; gap: 14px; margin: 8px 0 32px; flex-wrap: wrap; }
+  .rating strong { font: 700 48px/1 var(--head); }
+  .stars { display: inline-flex; gap: 2px; color: var(--red-bright); }
+  .stars svg { width: 18px; height: 18px; }
+  .reviews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .review { position: relative; padding: 28px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+  .review p, .review footer { transform: translateZ(20px); }
+  .review::before { content: "“"; position: absolute; top: -6px; right: 20px; font: 700 96px/1 var(--head); color: var(--red); opacity: .18; }
+  .review p { margin: 14px 0 18px; }
+  .review footer { font-weight: 700; }
+  .review footer span { display: block; font-weight: 400; color: var(--ink-2); font-size: 14px; }
+  @media (max-width: 860px) { .reviews { grid-template-columns: 1fr; } }
+
+  /* ---------- Contacts ---------- */
+  .contacts { background: #fff; }
+  .c-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(24px, 5vw, 64px); align-items: stretch; margin-top: 24px; }
+  .c-list { list-style: none; padding: 0; display: grid; gap: 20px; align-content: start; }
+  .c-list li { display: flex; gap: 16px; align-items: flex-start; }
+  .c-list .ico { width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: var(--red); color: #fff; }
+  .c-list small { display: block; color: var(--ink-2); font-size: 14px; }
+  .c-list a { font-size: 20px; font-weight: 700; text-decoration: none; }
+  .c-list a:hover { color: var(--red); text-decoration: underline; text-underline-offset: 4px; }
+  .hours { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .hours td { padding: 4px 0; } .hours td:last-child { text-align: right; font-weight: 700; }
+  .map { border: 2px solid var(--red); width: 100%; min-height: 360px; height: 100%; border-radius: 18px; }
+  @media (max-width: 860px) { .c-grid { grid-template-columns: 1fr; } }
+  .foot { background: var(--red); color: #fff; padding: 0 0 28px; font-size: 14px; }
+  .foot .orn { background: #fff; }
+  .foot .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 24px; }
+
+  /* ---------- Signature dishes: vertical scroll drives a horizontal track ---------- */
+  .sig { padding: 0; }
+  .sig-stage { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 96px 0 48px; overflow: hidden; }
+  .sig-track { display: flex; gap: 24px; padding-inline: max(16px, (100vw - 1160px) / 2); will-change: transform; }
+  .sig-track::after { content: ""; flex: 0 0 1px; }
+  .sig-card { flex: 0 0 clamp(270px, 30vw, 380px); background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; }
+  .sig-card .ph { aspect-ratio: 4/3; overflow: hidden; }
+  .sig-card img { width: 100%; height: 100%; object-fit: cover; transition: scale .7s var(--ease); }
+  .sig-card:hover img { scale: 1.08; }
+  .sig-card .body { padding: 22px 24px 26px; display: grid; gap: 8px; flex: 1; align-content: start; }
+  .sig-card .num { font: italic 600 18px/1 var(--head); color: var(--red); }
+  .sig-card h3 { font: 700 28px/1.1 var(--head); }
+  .sig-card p { color: var(--ink-2); font-size: 15px; }
+  .sig-card .price { justify-self: start; margin-top: 6px; font-weight: 700; color: #fff; background: var(--red); padding: 5px 14px; border-radius: 999px; }
+  .sig-card.more { background: var(--red); color: #fff; border-color: var(--red); justify-content: center; align-items: center; text-align: center; padding: 32px; text-decoration: none; gap: 16px; }
+  .sig-card.more b { font: 700 36px/1.1 var(--head); }
+  .sig-card.more svg { width: 56px; height: 56px; transition: translate .4s var(--ease); }
+  .sig-card.more:hover svg { translate: 10px 0; }
+  .sig-progress { width: min(1160px, 100% - 32px); margin-inline: auto; height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .sig-progress i { display: block; height: 100%; background: var(--red); transform-origin: left; transform: scaleX(var(--k, 0)); }
+  /* phones / reduced motion: a plain swipeable row */
+  .sig.free .sig-stage { position: static; min-height: 0; padding: clamp(64px, 10vw, 120px) 0; }
+  .sig.free .sig-track { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
+  .sig.free .sig-card { scroll-snap-align: center; }
+  .sig.free .sig-progress { display: none; }
+
+  /* ---------- Nalyvky (red block) ---------- */
+  .naly { background: var(--red); color: #fff; overflow: hidden; }
+  .naly .kicker { color: #FECACA; }
+  .naly-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+  .naly-photo { position: relative; }
+  .naly-photo img { border-radius: 20px; aspect-ratio: 4/5; object-fit: cover; width: 100%; border: 6px solid #fff; rotate: -3deg; }
+  .badge { position: absolute; right: -36px; bottom: -36px; width: 160px; height: 160px; }
+  .badge .spin { transform-origin: 100px 100px; animation: spin 16s linear infinite; }
+  .badge text { font: 700 15px var(--body); letter-spacing: .22em; fill: var(--red); }
+  .badge .big { font: 700 54px var(--head); letter-spacing: 0; fill: var(--ink); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .naly .lead { color: #FEE2E2; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin-top: 8px; }
+  .chips li { padding: 8px 16px; border: 1.5px solid rgba(255,255,255,.6); border-radius: 999px; font-weight: 700; scale: .4; opacity: 0;
+    transition: scale .5s var(--ease), opacity .4s, background-color .25s, color .25s; transition-delay: calc(var(--c) * 45ms), calc(var(--c) * 45ms), 0s, 0s; }
+  .chips.in li { scale: 1; opacity: 1; }
+  .chips li:hover { background: #fff; color: var(--red); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: clamp(48px, 8vw, 96px); padding-top: 32px; border-top: 1px solid rgba(255,255,255,.35); }
+  .stats b { display: block; font: 700 clamp(44px, 6vw, 72px)/1 var(--head); }
+  .stats span { color: #FEE2E2; font-size: 15px; }
+  @media (max-width: 860px) { .naly-grid { grid-template-columns: 1fr; } .naly-photo { max-width: 380px; } .badge { right: -8px; width: 120px; height: 120px; } .stats { grid-template-columns: 1fr 1fr; } }
+
+  /* ---------- Banquets ---------- */
+  .bq-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: end; margin-bottom: 40px; }
+  .occasions { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+  .occasions li { padding: 8px 14px; border-radius: 999px; background: var(--red-soft); color: var(--red); font-weight: 700; font-size: 15px; }
+  .spaces { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; }
+  .space { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 3/4; color: #fff; }
+  .space img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .9s var(--ease); }
+  .space:hover img { scale: 1.08; }
+  .space::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(0,0,0,.78), transparent 55%); }
+  .space div { position: absolute; z-index: 2; left: 22px; right: 22px; bottom: 22px; transition: translate .5s var(--ease); }
+  .space h3 { font: 700 30px/1.1 var(--head); }
+  .space p { font-size: 15px; max-height: 0; opacity: 0; overflow: hidden; transition: max-height .5s var(--ease), opacity .4s; }
+  .space:hover p, .space:focus-within p { max-height: 120px; opacity: 1; }
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; position: relative; counter-reset: s; }
+  .steps::before { content: ""; position: absolute; top: 27px; left: 28px; right: 28px; height: 2px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--ease) .2s; }
+  .steps.in::before { transform: scaleX(1); }
+  .steps li { position: relative; counter-increment: s; }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 2px solid var(--red); color: var(--red); font: 700 26px var(--head); margin-bottom: 14px; position: relative;
+    scale: 0; transition: scale .5s var(--ease); transition-delay: calc(.3s + var(--s) * .4s); }
+  .steps.in li::before { scale: 1; }
+  .steps b { display: block; font-size: 19px; }
+  .steps span { color: var(--ink-2); }
+  @media (max-width: 860px) { .bq-head, .spaces, .steps { grid-template-columns: 1fr; } .space { aspect-ratio: 16/10; } .space p { max-height: none; opacity: 1; } .steps::before { display: none; } }
+
+  /* ---------- FAQ ---------- */
+  .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; font-weight: 700; font-size: 19px; min-height: 44px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--red); color: var(--red); font-size: 22px; transition: rotate .4s var(--ease), background-color .25s, color .25s; }
+  .faq details[open] summary::after { rotate: 135deg; background: var(--red); color: #fff; }
+  .faq summary:hover { color: var(--red); }
+  .faq details p { padding: 0 52px 22px 0; color: var(--ink-2); }
+  .faq details[open] p { animation: rise .45s var(--ease); }
+  @media (max-width: 860px) { .faq-grid { grid-template-columns: 1fr; } }
+
+  /* ---------- Booking CTA ---------- */
+  .cta-band { position: relative; text-align: center; background: var(--red-soft); overflow: hidden; }
+  .cta-band h2 { font-size: clamp(48px, 9vw, 120px); }
+  .cta-band .phone { display: inline-block; font: 700 clamp(30px, 5vw, 56px)/1.2 var(--head); color: var(--red); text-decoration: none; margin: 8px 0 28px; background: linear-gradient(var(--red), var(--red)) left bottom / 0 3px no-repeat; transition: background-size .5s var(--ease); }
+  .cta-band .phone:hover { background-size: 100% 3px; }
+  .cta-band .ring { position: absolute; border: 2px solid var(--red); border-radius: 50%; opacity: .15; left: 50%; top: 50%; translate: -50% -50%; animation: ring 6s var(--ease) infinite; pointer-events: none; }
+  .cta-band .ring:nth-child(2) { animation-delay: 2s; } .cta-band .ring:nth-child(3) { animation-delay: 4s; }
+  @keyframes ring { from { width: 120px; height: 120px; opacity: .35; } to { width: 1400px; height: 1400px; opacity: 0; } }
+  .cta-band .wrap { position: relative; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .badge .spin, .cta-band .ring { animation: none !important; }
+    .chips li, .steps li::before { scale: 1; opacity: 1; }
+    .steps::before { transform: none; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    .intro { height: auto; --p: 1 !important; }
+    .intro-stage { position: relative; }
+    .reveal, h2 .w > span { opacity: 1; translate: none; rotate: none; }
+    .gallery .reveal { clip-path: none; }
+    .orn rect, .marquee-track { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Ornament pattern, reused by every .orn strip -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="vy" width="18" height="22" patternUnits="userSpaceOnUse">
+      <g fill="#B91C1C">
+        <rect x="7" y="1" width="2" height="2"/><rect x="5" y="3" width="2" height="2"/><rect x="9" y="3" width="2" height="2"/>
+        <rect x="3" y="5" width="2" height="2"/><rect x="11" y="5" width="2" height="2"/><rect x="1" y="7" width="2" height="2"/>
+        <rect x="13" y="7" width="2" height="2"/><rect x="7" y="9" width="2" height="2"/><rect x="1" y="11" width="2" height="2"/>
+        <rect x="13" y="11" width="2" height="2"/><rect x="3" y="13" width="2" height="2"/><rect x="11" y="13" width="2" height="2"/>
+        <rect x="5" y="15" width="2" height="2"/><rect x="9" y="15" width="2" height="2"/><rect x="7" y="17" width="2" height="2"/>
+      </g>
+      <g fill="#111"><rect x="7" y="5" width="2" height="2"/><rect x="5" y="9" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="7" y="13" width="2" height="2"/><rect x="16" y="9" width="2" height="2"/></g>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="loader" aria-hidden="true">
+  <svg class="orn"><rect width="100%" height="22" fill="url(#vy)"/></svg>
+  <b>Святошин двір</b>
+  <span>ресторан-етносадиба</span>
+</div>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="#intro">Святошин <i>двір</i></a>
+    <nav aria-label="Головне меню">
+      <ul class="nav" id="nav">
+        <li><a href="#about">Про нас</a></li>
+        <li><a href="#menu">Меню</a></li>
+        <li><a href="#banquets">Банкети</a></li>
+        <li><a href="#gallery">Галерея</a></li>
+        <li><a href="#reviews">Відгуки</a></li>
+        <li><a href="#contacts">Контакти</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-red" href="tel:+380981001133">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+      Забронювати
+    </a>
+    <button class="burger" aria-label="Відкрити меню" aria-expanded="false" aria-controls="nav"><span></span></button>
+  </div>
+</header>
+
+<main>
+  <!-- Intro: the photo grows from a card to full screen as you scroll -->
+  <section class="intro" id="intro" data-done="false">
+    <div class="intro-stage">
+      <div class="intro-top">
+        <span class="kicker">Київ · Святошин</span>
+        <svg class="orn" aria-hidden="true"><rect width="100%" height="22" fill="url(#vy)"/></svg>
+      </div>
+      <div class="intro-media">
+        <img src="img/p04.webp" alt="Садиба «Святошин двір»: білі хати під очеретяною стріхою та лелеки над вивіскою" fetchpriority="high">
+      </div>
+      <div class="intro-title" aria-hidden="true"><span>Святошин</span><span>двір</span></div>
+      <div class="intro-hint" aria-hidden="true">
+        Гортайте
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      </div>
+      <div class="intro-copy">
+        <div class="wrap">
+          <span class="kicker">Ресторан-етносадиба</span>
+          <h1>Святошин двір</h1>
+          <p>Сучасна українська кухня, страви на мангалі та банкети у затишних хатинках під стріхою.</p>
+          <div class="cta">
+            <a class="btn btn-red" href="#menu">Переглянути меню</a>
+            <a class="btn btn-light" href="tel:+380981001133">(098) 100 11 33</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="about-photo reveal">
+        <img src="img/p10.jpg" alt="Дерев'яна брама з вивіскою «Святошин двір» під очеретяним дахом" loading="lazy" width="640" height="640">
+      </div>
+      <div>
+        <span class="kicker reveal">Про нас</span>
+        <h2 class="reveal">Садиба, де смакує по-домашньому</h2>
+        <p class="lead reveal">Хати під стріхою, тераса в зелені, рушники на стінах і наливки власного приготування. Приходьте родиною, на побачення чи великим святковим столом.</p>
+        <ul class="feats">
+          <li class="reveal" style="--d:1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0zM7 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M17 7c0-1.5 1-2 1-3.5"/></svg>
+            <div><b>Сучасна українська кухня</b><small>Деруни, голубці, холодець, сало</small></div>
+          </li>
+          <li class="reveal" style="--d:2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 1-3s.5 2 2 2c0-3-1-5 1-7.5zM4 21h16M7 21l2-6M17 21l-2-6"/></svg>
+            <div><b>Страви на мангалі</b><small>Шашлики, риба, овочі гриль</small></div>
+          </li>
+          <li class="reveal" style="--d:3">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2h8l-1 7a3 3 0 0 1-6 0zM12 12v8M8 22h8"/></svg>
+            <div><b>Проведення банкетів</b><small>Зал на довгий стіл і окремі курені</small></div>
+          </li>
+          <li class="reveal" style="--d:4">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
+            <div><b>Самовиніс −20%</b><small>Забирайте замовлення зі знижкою</small></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Деруни зі сметаною</span><span>Сало Генеральське</span><span>Панські витребеньки</span><span>Голубці</span><span>Вишнівка</span><span>Холодець</span><span>Шашлик на мангалі</span><span>Узвар</span>
+      <span>Деруни зі сметаною</span><span>Сало Генеральське</span><span>Панські витребеньки</span><span>Голубці</span><span>Вишнівка</span><span>Холодець</span><span>Шашлик на мангалі</span><span>Узвар</span>
+    </div>
+  </div>
+
+  <section class="sig" id="signature">
+    <div class="sig-stage">
+      <div class="wrap">
+        <span class="kicker reveal">Фірмові страви</span>
+        <h2 class="reveal">Смак, за яким повертаються</h2>
+      </div>
+      <div class="sig-track">
+        <article class="sig-card tilt">
+          <div class="ph"><img src="img/p11.jpg" alt="Деруни з гливами, сметаною та паростками гороху" loading="lazy"></div>
+          <div class="body"><span class="num">01</span><h3>Деруни з грибами</h3><p>Хрусткі картопляні деруни, смажені гриби та домашня сметана.</p><span class="price">264 грн</span></div>
+        </article>
+        <article class="sig-card tilt">
+          <div class="ph"><img src="img/p06.webp" alt="Свинні ребра в соусі барбекю, посипані кунжутом" loading="lazy"></div>
+          <div class="body"><span class="num">02</span><h3>Ребра барбекю</h3><p>Свинні ребра в густому соусі барбекю з кунжутом.</p><span class="price">180 грн / 100 г</span></div>
+        </article>
+        <article class="sig-card tilt">
+          <div class="ph"><img src="img/p07.jpg" alt="Дошка зі стравами з мангалу: м'ясо, печериці, овочі гриль" loading="lazy"></div>
+          <div class="body"><span class="num">03</span><h3>Страви на мангалі</h3><p>Ошийок, телятина, риба й овочі просто з вогню.</p><span class="price">від 99 грн / 100 г</span></div>
+        </article>
+        <article class="sig-card tilt">
+          <div class="ph"><img src="img/p08.jpg" alt="Деруни зі сметаною та синьо-жовтими прапорцями" loading="lazy"></div>
+          <div class="body"><span class="num">04</span><h3>Деруни по-нашому</h3><p>Зі шкварками, грибами або сьомгою. Обирайте свої.</p><span class="price">від 264 грн</span></div>
+        </article>
+        <article class="sig-card tilt">
+          <div class="ph"><img src="img/p02.jpg" alt="Бутлі з домашніми наливками на барній стійці" loading="lazy"></div>
+          <div class="body"><span class="num">05</span><h3>Домашні наливки</h3><p>Вишнівка, хріновуха, калганівка та ще дванадцять смаків.</p><span class="price">від 50 грн / 50 мл</span></div>
+        </article>
+        <a class="sig-card more tilt" href="#menu">
+          <b>Усе меню</b>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="sig-progress" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <svg class="orn" aria-hidden="true" style="margin-top:28px"><rect width="100%" height="22" fill="url(#vy)"/></svg>
+
+  <section class="menu" id="menu">
+    <div class="wrap">
+      <div class="menu-head">
+        <div>
+          <span class="kicker reveal">Меню</span>
+          <h2 class="reveal">Що скуштувати</h2>
+        </div>
+        <a class="btn btn-ghost reveal" href="tel:+380981001133">Замовити самовиніс −20%</a>
+      </div>
+      <div class="tabs" id="tabs" aria-label="Розділи меню"></div>
+      <div class="menu-card" aria-live="polite">
+        <h3 id="cat-title"></h3>
+        <p class="note" id="cat-note"></p>
+        <ul class="dishes" id="dishes"></ul>
+      </div>
+      <div class="full-menu">
+        <span>Повне банкетне меню (фото):</span>
+        <button data-full="img/menu-1.webp" aria-label="Відкрити меню страв"><img src="img/menu-1.webp" alt="" loading="lazy"></button>
+        <button data-full="img/menu-2.webp" aria-label="Відкрити меню напоїв"><img src="img/menu-2.webp" alt="" loading="lazy"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="naly" id="nalyvky">
+    <div class="wrap">
+      <div class="naly-grid">
+        <div class="naly-photo reveal">
+          <img src="img/p02.jpg" alt="Різьблений дерев'яний козак серед бутлів з наливками" loading="lazy">
+          <svg class="badge" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="circ" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
+            <circle cx="100" cy="100" r="98" fill="#fff"/>
+            <g class="spin"><text><textPath href="#circ">ДОМАШНІ НАЛИВКИ · СВЯТОШИН ДВІР ·</textPath></text></g>
+            <text class="big" x="100" y="118" text-anchor="middle">15</text>
+          </svg>
+        </div>
+        <div>
+          <span class="kicker reveal">Власного приготування</span>
+          <h2 class="reveal">Наливки, як у бабусі в погребі</h2>
+          <p class="lead reveal">П'ятнадцять смаків на ягодах, травах і коренях. Беріть дегустаційну доріжку по 50 мл і знаходьте свою.</p>
+          <ul class="chips reveal" id="chips" aria-label="Наливки"></ul>
+        </div>
+      </div>
+      <div class="stats reveal">
+        <div><b data-count>15</b><span>домашніх наливок</span></div>
+        <div><b data-count>100+</b><span>позицій у банкетному меню</span></div>
+        <div><b data-count>12</b><span>годин щодня, без вихідних</span></div>
+        <div><b data-count>−20%</b><span>на замовлення з собою</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="banquets">
+    <div class="wrap">
+      <div class="bq-head">
+        <div>
+          <span class="kicker reveal">Банкети</span>
+          <h2 class="reveal">Свята під українською стріхою</h2>
+        </div>
+        <div>
+          <p class="lead reveal">Банкетна зала з довгим столом, окремі курені для компанії або тераса в зелені. Окреме банкетне меню й наливки до кожної страви.</p>
+          <ul class="occasions reveal">
+            <li>День народження</li><li>Ювілей</li><li>Хрестини</li><li>Весілля</li><li>Корпоратив</li>
+          </ul>
+        </div>
+      </div>
+      <div class="spaces">
+        <figure class="space reveal" style="--d:0" tabindex="0">
+          <img src="img/p05.jpg" alt="Банкетна зала: довгий стіл з рушниками, розписи на стінах" loading="lazy">
+          <div><h3>Банкетна зала</h3><p>Довгий стіл під рушниками, розписи й піч. Для великої родини.</p></div>
+        </figure>
+        <figure class="space reveal" style="--d:1" tabindex="0">
+          <img src="img/p03.webp" alt="Окремі хатинки-курені з дерев'яними лавками" loading="lazy">
+          <div><h3>Козацькі курені</h3><p>Окремі хатинки під очеретом для своєї компанії.</p></div>
+        </figure>
+        <figure class="space reveal" style="--d:2" tabindex="0">
+          <img src="img/p01.webp" alt="Тераса з плетеними кріслами під навісом" loading="lazy">
+          <div><h3>Тераса</h3><p>Плетені крісла, квіти й тінь дерев улітку.</p></div>
+        </figure>
+      </div>
+      <ol class="steps reveal">
+        <li style="--s:0"><b>Зателефонуйте</b><span>(098) 100 11 33, розкажіть про свято</span></li>
+        <li style="--s:1"><b>Оберіть місце та меню</b><span>Зала, курінь чи тераса, страви з банкетного меню</span></li>
+        <li style="--s:2"><b>Святкуйте</b><span>Решту ми беремо на себе</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="wrap">
+      <span class="kicker reveal">Галерея</span>
+      <h2 class="reveal">Атмосфера садиби</h2>
+      <div class="gallery">
+        <button class="wide reveal" style="--d:0"><img src="img/p01.webp" alt="Тераса з плетеними кріслами та квітами" loading="lazy"></button>
+        <button class="tall reveal" style="--d:1"><img src="img/p05.jpg" alt="Банкетна зала з довгим столом, рушниками та розписами" loading="lazy"></button>
+        <button class="reveal" style="--d:2"><img src="img/p07.jpg" alt="Мангал-сет: м'ясо, печериці, овочі гриль і соус" loading="lazy"></button>
+        <button class="reveal" style="--d:3"><img src="img/p08.jpg" alt="Деруни зі сметаною та прапорцями України" loading="lazy"></button>
+        <button class="tall reveal" style="--d:4"><img src="img/p02.jpg" alt="Бар із домашніми наливками та різьбленим козаком" loading="lazy"></button>
+        <button class="wide reveal" style="--d:5"><img src="img/p03.webp" alt="Окремі хатинки-курені з лавками у дворі" loading="lazy"></button>
+        <button class="reveal" style="--d:6"><img src="img/p11.jpg" alt="Деруни з грибами та сметаною" loading="lazy"></button>
+        <button class="wide reveal" style="--d:7"><img src="img/p06.webp" alt="Свинні ребра в соусі барбекю з кунжутом" loading="lazy"></button>
+        <button class="reveal" style="--d:8"><img src="img/p09.jpg" alt="Салат з морепродуктами та сиром" loading="lazy"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" style="background:var(--red-soft)">
+    <div class="wrap">
+      <span class="kicker reveal">Відгуки</span>
+      <h2 class="reveal">Що кажуть гості</h2>
+      <div class="rating reveal">
+        <strong data-count>4,0</strong>
+        <span class="stars" aria-label="4 з 5"></span>
+        <a href="https://www.google.com/maps/place/?q=place_id:0x40d4cd59de197e29:0x4645c8821763809c" target="_blank" rel="noopener">70 відгуків у Google</a>
+      </div>
+      <div class="reviews">
+        <blockquote class="review reveal" style="--d:1">
+          <span class="stars" aria-label="5 з 5" data-n="5"></span>
+          <p>Отмечали день рождения, обслуживание на высшем уровне, кухня оооочень вкусная, особенно теплый салат с телятины. Теперь мы ваши постоянные клиенты!</p>
+          <footer>Анна Ч.<span>Google, мовою оригіналу</span></footer>
+        </blockquote>
+        <blockquote class="review reveal" style="--d:2">
+          <span class="stars" aria-label="5 з 5" data-n="5"></span>
+          <p>Отличное, атмосферное место, с приятным персоналом. Есть общий зал и отдельные домики. Радует выбор наливок. Рекомендую попробовать сало и вообще все копчения.</p>
+          <footer>Alex M.<span>Google, мовою оригіналу</span></footer>
+        </blockquote>
+        <blockquote class="review reveal" style="--d:3">
+          <span class="stars" aria-label="5 з 5" data-n="5"></span>
+          <p>Очень хорошее место, еда огонь, все очень вкусно, теперь знаю где вкусная украинская еда.</p>
+          <footer>Елена С.<span>Google, мовою оригіналу</span></footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap faq-grid">
+      <div>
+        <span class="kicker reveal">Питання</span>
+        <h2 class="reveal">Часто питають</h2>
+        <p class="lead reveal">Не знайшли відповідь? Телефонуйте, підкажемо.</p>
+      </div>
+      <div class="reveal">
+        <details open><summary>Як забронювати столик?</summary><p>Зателефонуйте за номером (098) 100 11 33. Підберемо столик у залі, на терасі чи окремий курінь.</p></details>
+        <details><summary>Який у вас графік роботи?</summary><p>Щоденно з 10:00 до 22:00, без вихідних.</p></details>
+        <details><summary>Чи можна замовити їжу з собою?</summary><p>Так. На самовиніс діє знижка 20%. Замовляйте телефоном і забирайте готове.</p></details>
+        <details><summary>Чи є окремі хатинки для компанії?</summary><p>Так, у дворі стоять козацькі курені під очеретом. Вони підходять для невеликих компаній та сімейних свят.</p></details>
+        <details><summary>Ви проводите банкети?</summary><p>Так. Є банкетна зала й окреме банкетне меню. Деталі та дату узгоджуйте телефоном.</p></details>
+        <details><summary>Де ви знаходитесь?</summary><p>Київ, Святошин, Берестейський проспект. Маршрут є в розділі «Контакти» нижче.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <span class="ring" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>
+    <div class="wrap">
+      <span class="kicker reveal">Чекаємо на вас</span>
+      <h2 class="reveal">Забронюйте столик</h2>
+      <a class="phone reveal" href="tel:+380981001133">(098) 100 11 33</a>
+      <div class="reveal"><a class="btn btn-red" href="https://www.instagram.com/sviatoshindvir/" target="_blank" rel="noopener">Написати в Instagram</a></div>
+    </div>
+  </section>
+
+  <section class="contacts" id="contacts">
+    <div class="wrap">
+      <span class="kicker reveal">Контакти</span>
+      <h2 class="reveal">Чекаємо в гості</h2>
+      <div class="c-grid">
+        <ul class="c-list">
+          <li class="reveal" style="--d:1">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+            <div><small>Телефон і бронювання</small><a href="tel:+380981001133">(098) 100 11 33</a></div>
+          </li>
+          <li class="reveal" style="--d:2">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>
+            <div><small>Instagram</small><a href="https://www.instagram.com/sviatoshindvir/" target="_blank" rel="noopener">@sviatoshindvir</a></div>
+          </li>
+          <li class="reveal" style="--d:3">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <div><small>Адреса</small><a href="https://www.google.com/maps/dir/?api=1&destination=50.457354,30.380653" target="_blank" rel="noopener">Берестейський просп., Київ</a></div>
+          </li>
+          <li class="reveal" style="--d:4">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <div style="flex:1"><small>Графік роботи</small>
+              <table class="hours"><tr><td>Понеділок – Неділя</td><td>10:00 – 22:00</td></tr></table>
+            </div>
+          </li>
+        </ul>
+        <iframe class="map reveal" title="Святошин двір на мапі" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q=50.457354,30.380653&z=16&output=embed"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <svg class="orn" aria-hidden="true" style="margin-bottom:8px"><rect width="100%" height="22" fill="url(#vy)"/></svg>
+  <div class="wrap">
+    <span>© Святошин двір · ресторан-етносадиба</span>
+    <span>Демо-сайт · фото з Instagram @sviatoshindvir</span>
+  </div>
+</footer>
+
+<dialog id="lightbox" aria-label="Перегляд фото">
+  <button class="close" aria-label="Закрити">×</button>
+  <img alt="">
+</dialog>
+
+<script>
+// Menu transcribed from the banquet-menu photos in @sviatoshindvir (Nov 2026)
+const MENU = [
+  { t: "Холодні закуски", items: [
+    ["Асорті м'ясне по-домашньому", "буженина, рулет м'ясний, домашня ковбаса, сальтисон", "100 г", 230],
+    ["М'ясна тарілка", "бастурма, балик, ковбаса с/к, бекон", "150 г", 396],
+    ["Язик телячий із соусом", "хрін або майонез", "80/20 г", 260],
+    ["Холодець зі свинини", "", "350 г", 290],
+    ["Сало Генеральське", "з часником та перцем чилі", "100 г", 253],
+    ["Сало з грінками", "", "100/100 г", 143],
+    ["Асорті рибне", "сьомга, масляна, скумбрія, масло вершкове, лимон", "150/20/20 г", 540],
+    ["Оселедець з картоплею та цибулею", "", "100/70/20 г", 192],
+    ["Фарширована заливна риба", "", "300 г", 360],
+    ["Сирне плато", "горіховий, брі, дорблю, пармезан, мед, горіхи, виноград", "160/50/20 г", 462],
+    ["Соління", "", "300 г", 264],
+    ["Білі гриби мариновані з цибулею", "", "150/50 г", 330],
+  ]},
+  { t: "Салати", items: [
+    ["Овочевий мікс із сиром «Фета»", "", "125 г", 138],
+    ["Салат з капусти з огірком", "", "150/20 г", 132],
+    ["Салат із овочів гриль", "", "300 г", 300],
+    ["Салат із кальмарів", "кальмари, яйце, цибуля, сир твердий, майонез", "100 г", 154],
+    ["Олів'є з сьомгою", "", "100 г", 165],
+    ["Олів'є з язиком", "", "100 г", 143],
+    ["Салат з карамелізованою грушею", "печінка під гірчичним соусом", "125 г", 148],
+    ["Салат «Козацький»", "язик яловичий, шинка, курка, огірок, майонез, глива", "100 г", 145],
+    ["Цезар з куркою", "", "110 г", 145],
+    ["Теплий салат з телятини", "мікс салату, телятина, перець, помідор, медово-гірчичний соус", "125 г", 206],
+  ]},
+  { t: "Гарячі закуски", items: [
+    ["Хачапурі по-мегрельськи", "", "500 г", 352],
+    ["Млинці з куркою і грибами", "", "200/50 г", 204],
+    ["Млинці з жульєном та креветками", "", "250 г", 286],
+    ["Жульєн грибний з куркою", "", "150 г", 200],
+    ["Деруни зі шкварками та сметаною", "", "200/50/50 г", 264],
+    ["Деруни з грибами та сметаною", "", "200/50/50 г", 264],
+    ["Деруни з сьомгою", "", "200/50/50 г", 330],
+    ["Шампіньйони фаршировані", "", "100 г", 115],
+  ]},
+  { t: "Основні страви", items: [
+    ["М'ясо по-святошинськи", "свинина, язик яловичий, жульєн, перець, сир", "150 г", 230],
+    ["Свинина в пиві по-святошинськи", "", "300 г", 396],
+    ["Свинні ребра з соусом барбекю", "за вагою", "100 г", 180],
+    ["Медальйони з телятини", "із журавлинним соусом", "150/50 г", 539],
+    ["Індичка гриль з білими грибами", "у вершковому соусі", "250 г", 429],
+    ["Тунець з білими грибами", "", "250 г", 435],
+    ["Відбивна зі свинини", "за вагою", "100 г", 160],
+    ["Голубці", "2 шт", "200 г", 190],
+    ["Риба фарширована", "щука або судак", "1000 г", 1950],
+  ]},
+  { t: "На мангалі", note: "Ціни за вагою, якщо не вказано інше", items: [
+    ["Панські витребеньки", "ошийок, курка, перепілка, ковбаски, люля-кебаб, гриби-гриль, картопля", "1500/300/100 г", 2750],
+    ["Рибна гриль-тарілка", "окунь, сом, сьомга, сазан, овочі гриль, соус", "1100/300/100 г", 2870],
+    ["Шашлик із свинного ошийка", "", "100 г", 209],
+    ["Шашлик із телячої вирізки", "", "100 г", 319],
+    ["Люля-кебаб", "телятина", "100 г", 154],
+    ["Сьомга", "", "100 г", 363],
+    ["Стейк із сазана / карпа", "", "100 г", 236],
+    ["Перепілка", "", "1 шт", 198],
+    ["Ковбаски свинні", "", "100 г", 148],
+    ["Овочі на мангалі", "кабачок, перець, баклажан, помідор, печериці", "100 г", 99],
+    ["Картопля з салом", "запечена на мангалі", "100 г", 71],
+  ]},
+  { t: "Піца", items: [
+    ["Мисливська", "ковбаски мисливські, салямі, перець, помідор, цибуля, сир", "600 г", 407],
+    ["Сімейна", "курине філе, ананас, кукурудза, помідор, маслини, сир", "500 г", 385],
+    ["Сирна", "дорблю, сулугуні, пармезан, моцарела, груша, горіх", "550 г", 407],
+    ["М'ясна", "ковбаски, курине філе, салямі, печериці, помідор, сир", "700 г", 464],
+  ]},
+  { t: "Десерти", items: [
+    ["Млинці з сиром", "", "200 г", 215],
+    ["Млинці з сиром і маком", "", "200 г", 218],
+    ["Штрудель з яблуками та курагою", "", "150 г", 215],
+    ["Штрудель з вишнею", "", "150 г", 220],
+    ["Морозиво", "", "100 г", 132],
+    ["Морозиво з фруктами", "", "200 г", 209],
+  ]},
+  { t: "Наливки", note: "Власного приготування «Святошин двір», порція 50 мл", items: [
+    ["Джин із малиною", "", "50 мл", 90],
+    ...["Вишнівка","Смородина","Зубровка","Ожина","Хріновуха","Троянда","Перцівка","Калганівка","Журавлина","Калинівка","Тернівка","Чорна горобина","Йошта","Малина"]
+      .map(n => [n, "", "50 мл", 50]),
+  ]},
+  { t: "Напої", items: [
+    ["Святошин світле нефільтроване", "пиво", "0,33 / 0,5 л", "100 / 115"],
+    ["Лимонад домашній", "", "0,4 / 1 л", "130 / 260"],
+    ["Грейпфрут-бузина", "фірмовий лимонад", "0,4 / 1 л", "130 / 260"],
+    ["Апельсинова кава", "", "0,4 л", 130],
+    ["Узвар", "", "0,25 / 1 л", "50 / 160"],
+    ["Морс журавлиний", "", "0,25 / 1 л", "65 / 220"],
+    ["Глінтвейн червоний", "", "150/50 мл", 170],
+    ["Медовий грог", "", "150/50 мл", 170],
+    ["Чай груша з лаймом", "", "", 115],
+    ["Капучино", "", "", 90],
+  ]},
+];
+
+const tabs = document.getElementById("tabs");
+const list = document.getElementById("dishes");
+function showCat(i) {
+  const c = MENU[i];
+  tabs.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  document.getElementById("cat-title").textContent = c.t;
+  document.getElementById("cat-note").textContent = c.note || "Вихід · ціна в гривнях";
+  list.innerHTML = "";
+  c.items.forEach(([name, desc, size, price], k) => {
+    const li = document.createElement("li");
+    li.className = "dish tilt";
+    li.style.setProperty("--i", k);
+    li.innerHTML = `<b></b><small></small><span class="price"></span>`;
+    li.querySelector("b").textContent = name;
+    li.querySelector(".price").textContent = price + " грн";
+    li.querySelector("small").textContent = [size, desc].filter(Boolean).join(" · ");
+    list.append(li);
+  });
+}
+MENU.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = c.t;
+  b.onclick = () => showCat(i);
+  tabs.append(b);
+});
+showCat(0);
+
+// Stars
+const star = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.4 21.7l1.8-7.3L1.5 9.5 9 8.9z"/></svg>';
+const starOff = star.replace('fill="currentColor"', 'fill="none" stroke="currentColor" stroke-width="1.5"');
+document.querySelectorAll(".stars").forEach(s => {
+  const n = +(s.dataset.n || 4);
+  s.innerHTML = star.repeat(n) + starOff.repeat(5 - n);
+});
+
+// Scroll-driven intro: --p goes 0 → 1 while the intro section scrolls past
+const intro = document.getElementById("intro");
+const header = document.getElementById("top");
+let ticking = false;
+function onScroll() {
+  ticking = false;
+  const r = intro.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+  intro.style.setProperty("--p", p.toFixed(4));
+  intro.dataset.done = p > 0.8;
+  header.classList.toggle("show", p > 0.92 || r.bottom < 0);
+  const max = document.documentElement.scrollHeight - innerHeight;
+  header.style.setProperty("--sp", max > 0 ? (scrollY / max).toFixed(4) : 0);
+  // gentle parallax on the about photo
+  const ar = aboutImg.getBoundingClientRect();
+  if (ar.bottom > 0 && ar.top < innerHeight) aboutImg.style.setProperty("--py", ((ar.top + ar.height / 2 - innerHeight / 2) * -0.08).toFixed(1) + "px");
+  // signature dishes: map vertical progress through the section to horizontal track offset
+  if (sigDist > 0) {
+    const k = Math.min(1, Math.max(0, -sig.getBoundingClientRect().top / sigDist));
+    sigTrack.style.transform = `translateX(${(-k * sigDist).toFixed(1)}px)`;
+    sig.style.setProperty("--k", k.toFixed(4));
+  }
+}
+const aboutImg = document.querySelector(".about-photo img");
+const sig = document.getElementById("signature"), sigTrack = sig.querySelector(".sig-track");
+const pinMQ = matchMedia("(min-width: 861px) and (prefers-reduced-motion: no-preference)");
+let sigDist = 0;
+function sizeSig() {
+  sig.classList.toggle("free", !pinMQ.matches);
+  sigTrack.style.transform = "";
+  sigDist = pinMQ.matches ? Math.max(0, sigTrack.scrollWidth - innerWidth) : 0;
+  // section is as tall as the horizontal distance, so one wheel tick ≈ same travel either way
+  sig.style.height = sigDist ? sig.querySelector(".sig-stage").offsetHeight + sigDist + "px" : "";
+}
+sizeSig();
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+addEventListener("resize", () => { sizeSig(); onScroll(); });
+onScroll();
+
+// Mobile nav
+const burger = document.querySelector(".burger");
+const nav = document.getElementById("nav");
+burger.onclick = () => {
+  const open = burger.getAttribute("aria-expanded") !== "true";
+  burger.setAttribute("aria-expanded", open);
+  burger.setAttribute("aria-label", open ? "Закрити меню" : "Відкрити меню");
+  nav.classList.toggle("open", open);
+};
+nav.addEventListener("click", e => { if (e.target.closest("a") && nav.classList.contains("open")) burger.click(); });
+
+// Split h2 into words for the masked slide-up
+document.querySelectorAll("h2").forEach(h => {
+  h.setAttribute("aria-label", h.textContent);
+  h.innerHTML = h.textContent.split(" ").map((w, i) => `<span class="w" aria-hidden="true"><span style="--wi:${i}">${w}</span></span>`).join(" ");
+});
+
+// Nalyvky chips come from the menu data, so there's one list to maintain
+document.getElementById("chips").innerHTML = MENU.find(c => c.t === "Наливки").items
+  .map(([n], i) => `<li style="--c:${i}">${n}</li>`).join("");
+
+// Numbers count up from 0, keeping prefix/suffix ("−20%", "100+", "4,0")
+function countUp(el) {
+  const m = el.textContent.match(/^(\D*)([\d,]+)(.*)$/);
+  if (!m) return;
+  const dec = m[2].includes(",") ? 1 : 0, to = parseFloat(m[2].replace(",", ".")), t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / 1400);
+    el.textContent = m[1] + (to * (1 - (1 - k) ** 3)).toFixed(dec).replace(".", ",") + m[3];
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// Reveal on scroll
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) e.target.querySelectorAll("[data-count]").forEach(countUp);
+  io.unobserve(e.target);
+}), { rootMargin: "0px 0px -10% 0px" });
+
+// Cursor tilt on cards + magnetic buttons (mouse only, motion allowed)
+document.querySelectorAll(".feats li, .review, .gallery button").forEach(el => el.classList.add("tilt"));
+if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+  let card = null, btn = null;
+  const resetCard = el => { el.classList.remove("tilting"); el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); };
+  addEventListener("pointermove", e => {
+    const c = e.target.closest?.(".tilt") || null;
+    if (card && card !== c) resetCard(card);
+    card = c;
+    if (c) {
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      const max = c.matches(".gallery button") ? 8 : 14; // big photos tilt less
+      c.classList.add("tilting");
+      c.style.setProperty("--ry", ((x - .5) * max).toFixed(2) + "deg");
+      c.style.setProperty("--rx", ((.5 - y) * max).toFixed(2) + "deg");
+      c.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+      c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+    }
+    const b = e.target.closest?.(".btn") || null;
+    if (btn && btn !== b) btn.style.removeProperty("--mag");
+    btn = b;
+    if (b) {
+      const r = b.getBoundingClientRect();
+      b.style.setProperty("--mag", `${((e.clientX - r.left - r.width / 2) * .25).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * .35).toFixed(1)}px`);
+    }
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { if (card) resetCard(card); if (btn) btn.style.removeProperty("--mag"); card = btn = null; });
+}
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+// Lightbox for gallery and full-menu photos
+const box = document.getElementById("lightbox");
+const boxImg = box.querySelector("img");
+document.querySelectorAll(".gallery button, .full-menu button").forEach(b => b.onclick = () => {
+  const img = b.querySelector("img");
+  boxImg.src = b.dataset.full || img.src;
+  boxImg.alt = img.alt || b.getAttribute("aria-label");
+  box.showModal();
+});
+box.querySelector(".close").onclick = () => box.close();
+box.addEventListener("click", e => { if (e.target === box) box.close(); });
+
+console.assert(MENU.every(c => c.items.every(i => i.length === 4)), "menu rows must be [name, desc, size, price]");
+</script>
+</body>
+</html>
